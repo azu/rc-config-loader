@@ -1,6 +1,6 @@
 {
   "name": "rc-config-loader",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "load config file from .{product}rc.{json,yml,js,ts}",
   "keywords": [
     "config",
