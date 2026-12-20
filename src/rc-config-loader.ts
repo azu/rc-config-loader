@@ -327,6 +327,10 @@ function loadJSConfigFile(filePath: string, suppress: boolean) {
 
 function removeChildModule(resolvedPath: string) {
     const children = module.children;
+    // Bun does not have `module.children` in a bundled executable (`bun build --compile`)
+    if (!Array.isArray(children)) {
+        return;
+    }
     for (let i = children.length - 1; i >= 0; i--) {
         if (children[i].id === resolvedPath || children[i].filename === resolvedPath) {
             children.splice(i, 1);
