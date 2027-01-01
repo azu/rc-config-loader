@@ -33,7 +33,7 @@ As a user of a tool, I want to write the configuration file in JSON, YAML, JavaS
 
 Scenario: When a JSON file has comments, the configuration without the comments is returned
 
-- Given: `.foorc.json` contains comments and `{ "foo": 1 }`.
+- Given: `.foorc.json` or `.foorc.jsonc` contains comments and `{ "foo": 1 }`.
 - When: A program reads the file.
 - Then: `{ foo: 1 }` is returned as the configuration.
 
@@ -123,7 +123,7 @@ None. No metric has been defined.
 
 | Extension | Format |
 | --- | --- |
-| `.json` | JSON |
+| `.json`, `.jsonc` | JSON |
 | `.yaml`, `.yml` | YAML |
 | `.js`, `.cjs`, `.mjs` | JavaScript (CommonJS or ECMAScript Modules) |
 | `.ts`, `.cts`, `.mts` | TypeScript |
@@ -133,6 +133,7 @@ No format can be mapped to an extension that is not in this table.
 ##### JSON
 
 The file is read as JSON5. A file with comments or trailing commas can be read.
+`.json` and `.jsonc` are read in the same way.
 
 ##### YAML
 

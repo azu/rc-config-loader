@@ -27,7 +27,7 @@ All loaders are in `src/rc-config-loader.ts`.
 | Extension | Loader |
 | --- | --- |
 | `.cjs`, `.js`, `.mjs`, `.ts`, `.cts`, `.mts` | `loadJSConfigFile` |
-| `.json` | `loadJSONConfigFile` |
+| `.json`, `.jsonc` | `loadJSONConfigFile` |
 | `.yaml`, `.yml` | `loadYAMLConfigFile` |
 
 Each loader takes the absolute path of the file and `suppress`, and returns a configuration object.
@@ -38,6 +38,7 @@ When a file without an extension is tried as several formats, the caller passes 
 ### JSON
 
 The file is read with `fs.readFileSync` and parsed with `JSON5.parse` of `json5`.
+JSON5 accepts the comments and trailing commas of JSONC, so `.jsonc` uses the same loader and no JSONC parser is added.
 It used to be read with `require`, but webpack cannot resolve a dynamic `require` when bundling, so it was changed to read and parse the file ([#25](https://github.com/azu/rc-config-loader/issues/25), [#26](https://github.com/azu/rc-config-loader/pull/26)).
 
 ### YAML
@@ -71,7 +72,7 @@ The loaders are independent functions and do not call each other. The flow of ca
 
 ## Data model and ER diagram
 
-`ExtensionName` is `.cjs | .js | .mjs | .json | .yaml | .yml | .ts | .cts | .mts`, `Loader` is `(fileName, suppress) => R`, and `ExtensionLoaderMap` is the table from `ExtensionName` to `Loader` (`src/types.ts`).
+`ExtensionName` is `.cjs | .js | .mjs | .json | .jsonc | .yaml | .yml | .ts | .cts | .mts`, `Loader` is `(fileName, suppress) => R`, and `ExtensionLoaderMap` is the table from `ExtensionName` to `Loader` (`src/types.ts`).
 
 ## API and interfaces
 

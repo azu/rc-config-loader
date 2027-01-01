@@ -33,7 +33,7 @@ rc-config-loaderは、JSON、YAML、JavaScript、TypeScriptで書かれた設定
 
 Scenario: JSONファイルにコメントがある場合、コメントを除いた設定が返る
 
-- Given: `.foorc.json`に、コメントと`{ "foo": 1 }`が書かれている。
+- Given: `.foorc.json`か`.foorc.jsonc`に、コメントと`{ "foo": 1 }`が書かれている。
 - When: プログラムがこのファイルを読む。
 - Then: 設定として`{ foo: 1 }`が返る。
 
@@ -123,7 +123,7 @@ Scenario: TypeScriptファイルが型の除去だけで実行できない構文
 
 | 拡張子 | 形式 |
 | --- | --- |
-| `.json` | JSON |
+| `.json`、`.jsonc` | JSON |
 | `.yaml`、`.yml` | YAML |
 | `.js`、`.cjs`、`.mjs` | JavaScript（CommonJSまたはECMAScript Modules） |
 | `.ts`、`.cts`、`.mts` | TypeScript |
@@ -133,6 +133,7 @@ Scenario: TypeScriptファイルが型の除去だけで実行できない構文
 ##### JSON
 
 JSON5として読みます。コメントや末尾のカンマを含むファイルも読めます。
+`.json`と`.jsonc`の読み方は同じです。
 
 ##### YAML
 

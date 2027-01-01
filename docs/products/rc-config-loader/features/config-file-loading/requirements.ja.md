@@ -34,7 +34,7 @@ CLIツールの作者として、利用者がオプションで指定した設�
 
 Scenario: 拡張子の付いたファイルを指定した場合、その形式で読んだ設定が返る
 
-- Given: 起点に`rc.json`、`rc.yaml`、`rc.yml`、`rc.js`、`rc.cjs`、`rc.mjs`、`rc.ts`、`rc.cts`、`rc.mts`のいずれかがある。
+- Given: 起点に`rc.json`、`rc.jsonc`、`rc.yaml`、`rc.yml`、`rc.js`、`rc.cjs`、`rc.mjs`、`rc.ts`、`rc.cts`、`rc.mts`のいずれかがある。
 - When: ツールが`loadConfigFile(<ファイル名>, { cwd: 起点 })`を呼ぶ。
 - Then: 拡張子の形式で読んだ設定と、ファイルの絶対パスが返る。
 
@@ -122,6 +122,12 @@ Scenario: 指定していない拡張子のファイルの場合、読まずに�
 - When: ツールが`loadConfigFile("rc.js", { cwd: 起点, extensions: [".json", ".yaml"] })`を呼ぶ。
 - Then: `rc.js`は実行されず、`code`が`ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED`で、`path`が`<起点>/rc.js`のエラーが投げられる。
 
+Scenario: `.json`だけを指定した場合、`.jsonc`のファイルはJSONとして読まれる
+
+- Given: 起点に`rc.jsonc`がある。
+- When: ツールが`loadConfigFile("rc.jsonc", { cwd: 起点, extensions: [".json"] })`を呼ぶ。
+- Then: `rc.jsonc`の設定が返る。
+
 Scenario: 拡張子のないファイルは、指定した拡張子の形式でだけ試す
 
 - Given: 起点に、JavaScriptで書いた拡張子のない`.jsrc`がある。
@@ -148,7 +154,7 @@ Scenario: 拡張子のないファイルに試せる形式がない場合、エ�
 
 - `filePath`: 設定ファイルのパス。絶対パスか、`cwd`からの相対パス
 - `cwd`: 相対パスを解決する起点。省略時は現在のディレクトリ
-- `extensions`: 読んでよい拡張子。省略時は`[".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]`
+- `extensions`: 読んでよい拡張子。省略時は`[".json", ".jsonc", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]`
 
 **出力:** `{ config, filePath }`。`filePath`は読んだファイルの絶対パスです。
 
@@ -163,8 +169,9 @@ Scenario: 拡張子のないファイルに試せる形式がない場合、エ�
 
 拡張子が[設定ファイルの形式](../config-formats/requirements.ja.md#拡張子と形式の対応)の表にあれば、その形式で読みます。
 拡張子が表にあり、`extensions`に含まれないときは、ファイルを読まずにエラーにします。
+`.jsonc`だけは例外で、`extensions`に含まれないときは表にない拡張子として扱います。`extensions: [".json"]`で`.jsonc`のファイルを読んでいるツールが、そのまま動くようにするためです。
 
-表にない拡張子と拡張子のない名前は、`extensions`に`.json`があればJSON、`.yaml`か`.yml`があればYAML、`.js`があればJavaScriptとして、`extensions`に現れた順に試し、最初に読めた形式の設定を返します。
+表にない拡張子と拡張子のない名前は、`extensions`に`.json`か`.jsonc`があればJSON、`.yaml`か`.yml`があればYAML、`.js`があればJavaScriptとして、`extensions`に現れた順に試し、最初に読めた形式の設定を返します。
 既定値では、JSON、YAML、JavaScriptの順です。
 
 #### 例外ケースでの振る舞い

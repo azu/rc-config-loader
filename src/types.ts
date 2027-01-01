@@ -1,4 +1,4 @@
-export type ExtensionName = ".cjs" | ".js" | ".mjs" | ".json" | ".yaml" | ".yml" | ".ts" | ".cts" | ".mts";
+export type ExtensionName = ".cjs" | ".js" | ".mjs" | ".json" | ".jsonc" | ".yaml" | ".yml" | ".ts" | ".cts" | ".mts";
 
 export type RequiredOption = "packageJSON" | "cwd";
 
@@ -29,9 +29,9 @@ export interface rcConfigLoaderOption {
 
     /**
      * extensions of config files to search, in order of priority.
-     * A file without extension like `.<product>rc` is tried as the formats of `.json`, `.yaml`/`.yml`, and `.js` in this list.
+     * A file without extension like `.<product>rc` is tried as the formats of `.json`/`.jsonc`, `.yaml`/`.yml`, and `.js` in this list.
      * Default: [".json", ".yaml", ".yml", ".js", ".ts"]
-     * `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given.
+     * `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given.
      */
     extensions?: ExtensionName[];
 }
@@ -42,8 +42,8 @@ export interface loadConfigFileOption {
 
     /**
      * extensions of config files to load.
-     * A file without a known extension is tried as the formats of `.json`, `.yaml`/`.yml`, and `.js` in this list, in this order.
-     * Default: [".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]
+     * A file without a known extension is tried as the formats of `.json`/`.jsonc`, `.yaml`/`.yml`, and `.js` in this list, in this order.
+     * Default: [".json", ".jsonc", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]
      */
     extensions?: ExtensionName[];
 }

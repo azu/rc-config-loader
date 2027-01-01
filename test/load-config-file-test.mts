@@ -19,6 +19,7 @@ describe("loadConfigFile", () => {
     describe("loader by extension", () => {
         const cases: Array<[string, string]> = [
             ["rc.json", "json"],
+            ["rc.jsonc", "jsonc"],
             ["rc.yaml", "yaml"],
             ["rc.yml", "yml"],
             ["rc.js", "js"],
@@ -143,6 +144,12 @@ describe("loadConfigFile", () => {
                 path.join(fixturesDir, "not-found.json")
             );
         });
+        it("should throw a JSON error if .jsonc can not be parsed", () => {
+            const filePath = path.join(fixturesDir, "invalid.jsonc");
+            assert.throws(() => loadConfigFile("invalid.jsonc", { cwd: fixturesDir }), {
+                message: new RegExp(`^Cannot read config file: ${escapeRegExp(filePath)}\nError: JSON5:`)
+            });
+        });
         it("should throw an error if the file can not be parsed", () => {
             const filePath = path.join(fixturesDir, "invalid.json");
             assert.throws(() => loadConfigFile("invalid.json", { cwd: fixturesDir }), {
@@ -167,6 +174,16 @@ describe("loadConfigFile", () => {
             assertNotAllowed(
                 () => loadConfigFile("rc.js", { cwd: fixturesDir, extensions: [".json", ".yaml"] }),
                 path.join(fixturesDir, "rc.js")
+            );
+        });
+        it("should load .jsonc as JSON if only .json is specified", () => {
+            const { config } = loadConfigFile("rc.jsonc", { cwd: fixturesDir, extensions: [".json"] });
+            assert.deepStrictEqual(config, { type: "jsonc" });
+        });
+        it("should not load .jsonc if no format is allowed for it", () => {
+            assertNotAllowed(
+                () => loadConfigFile("rc.jsonc", { cwd: fixturesDir, extensions: [".ts"] }),
+                path.join(fixturesDir, "rc.jsonc")
             );
         });
         it("should not try a file without extension as JavaScript if .js is not specified", () => {

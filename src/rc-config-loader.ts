@@ -22,6 +22,7 @@ const defaultLoaderByExt: ExtensionLoaderMap = {
     ".js": loadJSConfigFile,
     ".mjs": loadJSConfigFile,
     ".json": loadJSONConfigFile,
+    ".jsonc": loadJSONConfigFile,
     ".yaml": loadYAMLConfigFile,
     ".yml": loadYAMLConfigFile,
     ".ts": loadJSConfigFile,
@@ -32,11 +33,22 @@ const defaultLoaderByExt: ExtensionLoaderMap = {
 /**
  * Every supported extension. `loadConfigFile` allows them by default.
  */
-const supportedExtensions: ExtensionName[] = [".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"];
+const supportedExtensions: ExtensionName[] = [
+    ".json",
+    ".jsonc",
+    ".yaml",
+    ".yml",
+    ".js",
+    ".cjs",
+    ".mjs",
+    ".ts",
+    ".cts",
+    ".mts"
+];
 
 /**
  * The default extensions to search by `rcFile`, and their priority.
- * `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given in `extensions`,
+ * `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given in `extensions`,
  * to keep the number of existence checks small.
  * A file without extension like `.<product>rc` is tried as JSON, YAML, then JavaScript.
  */
@@ -76,7 +88,7 @@ const resolveAllowedExtensions = (
 
 /**
  * Return the loaders for a file without known extension, in order of `extensions`.
- * - `.json` → JSON, `.yaml` or `.yml` → YAML, `.js` → JavaScript
+ * - `.json` or `.jsonc` → JSON, `.yaml` or `.yml` → YAML, `.js` → JavaScript
  * - Other extensions like `.ts` do not add a loader, because a file without extension can not be TypeScript.
  * - The same loader is not added twice, so a JavaScript file is not run twice.
  */
@@ -84,7 +96,7 @@ const selectLoadersForNoExtension = (extensions: ExtensionName[]): Loader[] => {
     const loaders: Loader[] = [];
     extensions.forEach((extension) => {
         const loader =
-            extension === ".json"
+            extension === ".json" || extension === ".jsonc"
                 ? loadJSONConfigFile
                 : extension === ".yaml" || extension === ".yml"
                   ? loadYAMLConfigFile
@@ -149,7 +161,7 @@ export function rcFile<R extends {}>(
  * - `filePath` is resolved from `opts.cwd`(default: `process.cwd()`)
  * - It does not search parent directories, does not append any extension, and does not read `package.json`
  * - The loader is selected by the extension of `filePath`
- *   - `.json` → JSON, `.yaml`/`.yml` → YAML, `.js`/`.cjs`/`.mjs` → JavaScript, `.ts`/`.cts`/`.mts` → TypeScript
+ *   - `.json`/`.jsonc` → JSON, `.yaml`/`.yml` → YAML, `.js`/`.cjs`/`.mjs` → JavaScript, `.ts`/`.cts`/`.mts` → TypeScript
  *   - Other names like `.secretlintrc` are tried as JSON, YAML, then JavaScript (in order of `extensions`)
  * - If the file does not exist, throw an Error that has `code: "ENOENT"`
  * - If the file can not be parsed, throw an Error
@@ -168,7 +180,10 @@ export function loadConfigFile<R extends {}>(filePath: string, opts: loadConfigF
         throw error;
     }
     const ext = path.extname(configLocation);
-    if (isSupportedExtension(ext)) {
+    // `.jsonc` was an unknown extension before it was supported, so a `.jsonc` file was loaded with `extensions: [".json"]`.
+    // Keep it working: if `.jsonc` is not in `extensions`, handle the file as an unknown extension.
+    const isUnlistedJSONC = ext === ".jsonc" && !allowedExtensions.includes(ext);
+    if (isSupportedExtension(ext) && !isUnlistedJSONC) {
         if (!allowedExtensions.includes(ext)) {
             throw createNotAllowedError(configLocation);
         }

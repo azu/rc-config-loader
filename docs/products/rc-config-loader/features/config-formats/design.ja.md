@@ -27,7 +27,7 @@ Node.jsのCommonJSとECMAScript Modules、`require(esm)`、型の除去（type s
 | 拡張子 | ローダー |
 | --- | --- |
 | `.cjs`、`.js`、`.mjs`、`.ts`、`.cts`、`.mts` | `loadJSConfigFile` |
-| `.json` | `loadJSONConfigFile` |
+| `.json`、`.jsonc` | `loadJSONConfigFile` |
 | `.yaml`、`.yml` | `loadYAMLConfigFile` |
 
 各ローダーは、ファイルの絶対パスと`suppress`を受け取り、設定オブジェクトを返します。
@@ -38,6 +38,7 @@ Node.jsのCommonJSとECMAScript Modules、`require(esm)`、型の除去（type s
 ### JSON
 
 ファイルを`fs.readFileSync`で読み、`json5`の`JSON5.parse`で解析します。
+JSON5はJSONCのコメントと末尾のカンマを読めるので、`.jsonc`も同じローダーを使い、JSONC用のパーサーは足しません。
 以前は`require`で読んでいましたが、webpackでバンドルしたときに動的な`require`を解決できないため、ファイルを読んで解析する方法に変えました（[#25](https://github.com/azu/rc-config-loader/issues/25)、[#26](https://github.com/azu/rc-config-loader/pull/26)）。
 
 ### YAML
@@ -71,7 +72,7 @@ Node.jsが投げたエラーも、ほかの形式と同じく`suppress`に従っ
 
 ## データモデル・ER 図
 
-`ExtensionName`は`.cjs | .js | .mjs | .json | .yaml | .yml | .ts | .cts | .mts`、`Loader`は`(fileName, suppress) => R`、`ExtensionLoaderMap`は`ExtensionName`から`Loader`への表です（`src/types.ts`）。
+`ExtensionName`は`.cjs | .js | .mjs | .json | .jsonc | .yaml | .yml | .ts | .cts | .mts`、`Loader`は`(fileName, suppress) => R`、`ExtensionLoaderMap`は`ExtensionName`から`Loader`への表です（`src/types.ts`）。
 
 ## API・インターフェース
 

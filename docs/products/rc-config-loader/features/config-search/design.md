@@ -38,7 +38,7 @@ When the given array is empty, it throws `extensions should be a non-empty array
 
 ### 3. Decide the loaders for the candidate without an extension
 
-`selectLoadersForNoExtension` collects, in the order of `allowedExtensions`, the JSON loader for `.json`, the YAML loader for `.yaml` or `.yml`, and the JavaScript loader for `.js`.
+`selectLoadersForNoExtension` collects, in the order of `allowedExtensions`, the JSON loader for `.json` or `.jsonc`, the YAML loader for `.yaml` or `.yml`, and the JavaScript loader for `.js`.
 Other extensions do not add a loader, because a file without an extension is not a target of Node.js's type stripping.
 The same loader is not added twice: YAML is tried once even when both `.yaml` and `.yml` are given, and a JavaScript file is not run twice.
 When one loader is collected, `loadersByOrder` is that loader. Otherwise, it is the array of loaders.
@@ -140,6 +140,7 @@ Supporting TypeScript and ECMAScript Modules adds extensions to search. Searchin
 Each extension adds one existence check per directory, and the search goes up to the root when nothing is found. With every extension, a search with no configuration from a directory 8 levels deep checked 150 paths, while 90 with the 5 extensions of v4.
 So the default is limited to `.json`, `.yaml`, `.yml`, `.js`, and `.ts`, and `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when given in `extensions` (a major release).
 `.cjs` was searched by default before, so a tool whose users have `.<name>rc.cjs` (for example `.secretlintrc.cjs` and `.textlintrc.cjs`) needs to add `.cjs` to `extensions` to keep finding it.
+`.jsonc`, added later, is also searched only when given, so the files found by default do not change.
 
 ### Keeping `defaultExtension` next to `extensions`
 

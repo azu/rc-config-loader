@@ -234,6 +234,19 @@ describe("rc-config-loader", () => {
             const results = rcFile("optin", { cwd, extensions: [".json", ".cjs"] });
             assert.deepStrictEqual(results, { config: { type: "cjs" }, filePath: path.join(cwd, ".optinrc.cjs") });
         });
+        it("should search .jsonc only when it is in extensions", () => {
+            assert.strictEqual(rcFile("optinjsonc", { cwd }), undefined);
+            const results = rcFile("optinjsonc", { cwd, extensions: [".json", ".jsonc"] });
+            assert.deepStrictEqual(results?.config, { type: "jsonc" });
+            assert.strictEqual(results?.filePath, path.join(cwd, ".optinjsoncrc.jsonc"));
+        });
+        it("should try a file without extension as JSON when .jsonc is in extensions", () => {
+            const results = rcFile("foo", {
+                configFileName: path.join(import.meta.dirname, "fixtures/load-config-file/.jsonrc"),
+                extensions: [".jsonc"]
+            });
+            assert.deepStrictEqual(results?.config, { type: "no-ext-json" });
+        });
         it("should prefer JSON to JavaScript by default", () => {
             const results = rcFile("priority", { cwd });
             assert.strictEqual(results?.filePath, path.join(cwd, ".priorityrc.json"));
