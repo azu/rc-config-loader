@@ -13,6 +13,7 @@ Find and load a configuration object from:
     - `.<product>rc` or `.<product>rc.json` or `.<product>rc.js` or`.<product>rc.yml`, `.<product>rc.yaml`
     - `.<product>rc.ts`
     - `.<product>rc.cjs`, `.<product>rc.mjs`, `.<product>rc.cts`, `.<product>rc.mts` (only when they are in `extensions` option)
+    - `.<product>rc.jsonc` (only when it is in `extensions` option)
 - CommonJS and ES Modules config file
 - TypeScript support
     - Includes `.d.ts`
@@ -63,9 +64,9 @@ export interface rcConfigLoaderOption {
     // where start to load
     cwd?: string;
     // extensions to search, in order of priority
-    // A file without extension like `.<product>rc` is tried as the formats of `.json`, `.yaml`/`.yml`, and `.js` in this list
+    // A file without extension like `.<product>rc` is tried as the formats of `.json`/`.jsonc`, `.yaml`/`.yml`, and `.js` in this list
     // Default: [".json", ".yaml", ".yml", ".js", ".ts"]
-    // `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given
+    // `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given
     extensions?: string[];
 }
 /**
@@ -124,7 +125,7 @@ It will check these files and return config file if found it.
 - `.your-applicationrc.ts`
 - `.your-applicationrc` (tried as JSON, YAML, then JavaScript)
 
-`.your-applicationrc.cjs`, `.your-applicationrc.mjs`, `.your-applicationrc.cts`, and `.your-applicationrc.mts` are not searched by default.
+`.your-applicationrc.jsonc`, `.your-applicationrc.cjs`, `.your-applicationrc.mjs`, `.your-applicationrc.cts`, and `.your-applicationrc.mts` are not searched by default.
 Add them to `extensions` option if your tool supports them. See [Limit the extensions](#limit-the-extensions).
 - [optional] `package.json`
   - if `packageJSON` option is enabled
@@ -150,7 +151,7 @@ export declare function loadConfigFile<R extends {}>(filePath: string, opts?: lo
 - `filePath` is resolved from `opts.cwd`
 - It does not search parent directories, does not append any extension, and does not read `package.json`
 - The loader is selected by the extension of `filePath`
-    - `.json` → JSON(JSON5)
+    - `.json` or `.jsonc` → JSON(JSON5)
     - `.yaml` or `.yml` → YAML
     - `.js`, `.cjs`, or `.mjs` → JavaScript
     - `.ts`, `.cts`, or `.mts` → TypeScript
@@ -215,7 +216,7 @@ Use it when your tool does not want to run JavaScript or TypeScript config files
 | | Default `extensions` |
 | --- | --- |
 | `rcFile` | `[".json", ".yaml", ".yml", ".js", ".ts"]` |
-| `loadConfigFile` | `[".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]` |
+| `loadConfigFile` | `[".json", ".jsonc", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]` |
 
 `rcFile` searches fewer extensions by default, because each extension adds an existence check in every directory up to the root.
 `loadConfigFile` reads only the given file, so it allows every supported extension by default.
@@ -234,14 +235,20 @@ rcFile("your-application", {
     extensions: [".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts"]
 });
 
+// also search .your-applicationrc.jsonc
+rcFile("your-application", {
+    extensions: [".json", ".jsonc", ".yaml", ".yml", ".js", ".ts"]
+});
+
 // throws an Error that has `code: "ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED"` for `config.js`
 loadConfigFile("config.js", {
     extensions: [".json", ".yaml", ".yml"]
 });
 ```
 
-- A file without extension like `.your-applicationrc` is tried only as JSON(`.json`), YAML(`.yaml` or `.yml`), and JavaScript(`.js`) that are in `extensions`, in order of `extensions`
-- `rcFile` does not try a file without extension if `extensions` has none of `.json`, `.yaml`, `.yml`, and `.js`. `loadConfigFile` throws the `ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED` error in that case
+- A file without extension like `.your-applicationrc` is tried only as JSON(`.json` or `.jsonc`), YAML(`.yaml` or `.yml`), and JavaScript(`.js`) that are in `extensions`, in order of `extensions`
+- `rcFile` does not try a file without extension if `extensions` has none of `.json`, `.jsonc`, `.yaml`, `.yml`, and `.js`. `loadConfigFile` throws the `ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED` error in that case
+- `loadConfigFile` handles a `.jsonc` file like a file without extension if `.jsonc` is not in `extensions`. For example, `extensions: [".json"]` loads it as JSON
 - An empty array or an unsupported extension throws an Error
 - `defaultExtension` option was removed. Use `extensions` instead. Passing `defaultExtension` throws an Error
 

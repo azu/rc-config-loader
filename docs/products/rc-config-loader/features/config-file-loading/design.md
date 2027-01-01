@@ -27,8 +27,8 @@ The loaders of each format, and the table from extensions to loaders `defaultLoa
 1. `resolveAllowedExtensions` decides the extensions allowed to load (`allowedExtensions`). By default, every extension in the table (`supportedExtensions`), unlike the default of `rcFile`. Invalid values are handled in the same way as `rcFile`.
 2. The path is made absolute with `path.resolve(cwd, filePath)`. The default `cwd` is `process.cwd()`.
 3. When `fs.existsSync` does not find the file, an error with `code = "ENOENT"` and `path` is thrown. The `code` is the same as file operation errors of Node.js, so that a caller can tell whether the file exists by `code`.
-4. When the extension from `path.extname` is in `defaultLoaderByExt`, it is checked against `allowedExtensions`. When it is not included, `createNotAllowedError` throws an error with `code = "ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED"` and `path`. When it is included, that loader is called with `suppress = false`, and its result is returned.
-5. When the extension is not in the table, or there is no extension, an array of loaders to try is built: with `selectLoadersForNoExtension`, the same as `rcFile`: in the order of `allowedExtensions`, the JSON loader for `.json`, the YAML loader for `.yaml` or `.yml`, and the JavaScript loader for `.js`. When the array is empty, the same error as in 4 is thrown.
+4. When the extension from `path.extname` is in `defaultLoaderByExt`, it is checked against `allowedExtensions`. When it is not included, except for `.jsonc`, `createNotAllowedError` throws an error with `code = "ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED"` and `path`. When it is included, that loader is called with `suppress = false`, and its result is returned.
+5. When the extension is not in the table, or is `.jsonc` and not in `allowedExtensions`, or there is no extension, an array of loaders to try is built: with `selectLoadersForNoExtension`, the same as `rcFile`: in the order of `allowedExtensions`, the JSON loader for `.json` or `.jsonc`, the YAML loader for `.yaml` or `.yml`, and the JavaScript loader for `.js`. When the array is empty, the same error as in 4 is thrown.
 6. The loaders except the last are called in order with `suppress = true`, and the first result other than `undefined` is returned. When none can read the file, the last loader is called with `suppress = false`, and its result is returned or its error is thrown.
 
 Because only the last loader is called with `suppress = false`, the error of the last format tried reaches the user when no format can read the file. When `extensions` is omitted, it is the JavaScript error.
@@ -107,6 +107,10 @@ The proposal in [#33](https://github.com/azu/rc-config-loader/pull/33) did not a
 ### Treating a file of a disallowed extension the same as `ENOENT`
 
 Treating a disallowed extension as "not found" was an option. Because the file the user specified exists, it is a separate error `code`, so that the tool can say that it does not accept the format.
+
+### Rejecting `.jsonc` when it is not in `extensions`
+
+Rejecting it in the same way as the other extensions would be simpler. Before `.jsonc` was added to the table, it was an unknown extension, and `extensions: [".json"]` loaded a `.jsonc` file as JSON. Rejecting it would break such tools in a minor release, so it is still handled as an unknown extension.
 
 ## Open questions
 

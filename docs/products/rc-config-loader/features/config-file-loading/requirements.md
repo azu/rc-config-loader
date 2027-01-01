@@ -34,7 +34,7 @@ Because of that, specifying `rc.json` in a subdirectory could load `../rc.json` 
 
 Scenario: When a file with an extension is specified, the configuration read as that format is returned
 
-- Given: The starting directory has one of `rc.json`, `rc.yaml`, `rc.yml`, `rc.js`, `rc.cjs`, `rc.mjs`, `rc.ts`, `rc.cts`, and `rc.mts`.
+- Given: The starting directory has one of `rc.json`, `rc.jsonc`, `rc.yaml`, `rc.yml`, `rc.js`, `rc.cjs`, `rc.mjs`, `rc.ts`, `rc.cts`, and `rc.mts`.
 - When: The tool calls `loadConfigFile(<file name>, { cwd: start })`.
 - Then: The configuration read as the format of the extension, and the absolute path of the file, are returned.
 
@@ -122,6 +122,12 @@ Scenario: When the file has an extension that is not given, an error is thrown w
 - When: The tool calls `loadConfigFile("rc.js", { cwd: start, extensions: [".json", ".yaml"] })`.
 - Then: `rc.js` is not run, and an error is thrown whose `code` is `ERR_RC_CONFIG_EXTENSION_NOT_ALLOWED` and whose `path` is `<start>/rc.js`.
 
+Scenario: When only `.json` is given, a `.jsonc` file is read as JSON
+
+- Given: The starting directory has `rc.jsonc`.
+- When: The tool calls `loadConfigFile("rc.jsonc", { cwd: start, extensions: [".json"] })`.
+- Then: The configuration of `rc.jsonc` is returned.
+
 Scenario: A file without an extension is tried only as the formats of the given extensions
 
 - Given: The starting directory has `.jsrc` without an extension, written in JavaScript.
@@ -148,7 +154,7 @@ None. No metric has been defined.
 
 - `filePath`: the path of the configuration file. An absolute path, or a path relative to `cwd`
 - `cwd`: the directory that a relative path is resolved from. The current directory by default
-- `extensions`: the extensions allowed to load. `[".json", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]` by default
+- `extensions`: the extensions allowed to load. `[".json", ".jsonc", ".yaml", ".yml", ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"]` by default
 
 **Output:** `{ config, filePath }`. `filePath` is the absolute path of the file that was read.
 
@@ -163,8 +169,9 @@ Parent directories are not searched, no extension is added to the name, and `pac
 
 When the extension is in the table of [Configuration file formats](../config-formats/requirements.md#extensions-and-formats), the file is read as that format.
 When the extension is in the table but not in `extensions`, an error is thrown without reading the file.
+Only `.jsonc` is an exception: when it is not in `extensions`, it is handled as an extension not in the table, so that tools that load `.jsonc` files with `extensions: [".json"]` keep working.
 
-An extension not in the table, and a name without an extension, are tried as JSON when `extensions` has `.json`, as YAML when it has `.yaml` or `.yml`, and as JavaScript when it has `.js`, in the order these appear in `extensions`, and the configuration of the first format that can read the file is returned.
+An extension not in the table, and a name without an extension, are tried as JSON when `extensions` has `.json` or `.jsonc`, as YAML when it has `.yaml` or `.yml`, and as JavaScript when it has `.js`, in the order these appear in `extensions`, and the configuration of the first format that can read the file is returned.
 By default, the order is JSON, YAML, and then JavaScript.
 
 #### Exceptional behavior

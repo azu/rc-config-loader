@@ -38,7 +38,7 @@
 
 ### 3. 拡張子のない候補のローダーを決める
 
-`selectLoadersForNoExtension`が、`allowedExtensions`の順に、`.json`ならJSON、`.yaml`か`.yml`ならYAML、`.js`ならJavaScriptのローダーを集めます。
+`selectLoadersForNoExtension`が、`allowedExtensions`の順に、`.json`か`.jsonc`ならJSON、`.yaml`か`.yml`ならYAML、`.js`ならJavaScriptのローダーを集めます。
 ほかの拡張子はローダーを足しません。拡張子のないファイルは、Node.jsの型の除去の対象にならないためです。
 同じローダーは2回入れません。`.yaml`と`.yml`の両方があってもYAMLは1回だけ試し、JavaScriptのファイルを2回実行しません。
 集めたローダーが1つならローダー1つ、それ以外ならローダーの配列を`loadersByOrder`にします。
@@ -140,6 +140,7 @@ TypeScriptとECMAScript Modulesの対応で探す拡張子が増えます。既�
 拡張子が1つ増えるごとに、ディレクトリごとの存在確認が1回増え、見つからないときはルートまでさかのぼります。すべての拡張子を探すと、8階層下のディレクトリから設定のないまま探索したときの確認は150回で、v4の5つの拡張子では90回でした。
 そのため既定値は`.json`、`.yaml`、`.yml`、`.js`、`.ts`に絞り、`.cjs`、`.mjs`、`.cts`、`.mts`は`extensions`で指定したときだけ探すことにしました（メジャーリリース）。
 以前は`.cjs`を既定で探していたので、利用者が`.<name>rc.cjs`（たとえば`.secretlintrc.cjs`や`.textlintrc.cjs`）を使っているツールは、`extensions`に`.cjs`を足さないと見つけられなくなります。
+後から加えた`.jsonc`も指定したときだけ探すので、既定で見つかるファイルは変わりません。
 
 ### `defaultExtension`を残し、`extensions`と並べる
 
