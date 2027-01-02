@@ -120,7 +120,7 @@ rcFile("your-tool", {
 By default, `rcFile` also searches `.your-toolrc`, a file without an extension.
 Its format is not clear from the name, so it is tried as the formats in `extensions`: JSON for `.json` or `.jsonc`, YAML for `.yaml` or `.yml`, and JavaScript for `.js`.
 
-Set `extensionless: false` to skip it:
+If you are making a new tool, set `extensionless: false` to accept only files with an extension from the start:
 
 ```js
 // Search .your-toolrc.json, .your-toolrc.yaml, and others, but not .your-toolrc
@@ -128,6 +128,21 @@ rcFile("your-tool", {
     extensionless: false
 });
 ```
+
+If your tool already has users, be careful: with `extensionless: false`, an existing `.your-toolrc` is ignored without an error.
+To tell users to rename it, keep the default and check `filePath`:
+
+```js
+import path from "node:path";
+import { rcFile } from "rc-config-loader";
+
+const result = rcFile("your-tool");
+if (result && path.extname(result.filePath) === "") {
+    throw new Error(`Add an extension like .json to the config file: ${result.filePath}`);
+}
+```
+
+Notes:
 
 - With `extensionless: false`, a complete file name like `configFileName: "config.json"` is not found, because `rcFile` searches only the names with an extension added. Use [`loadConfigFile`](#load-a-specified-file) for it
 - If a file without an extension is tried as two or more formats and can not be read as any of them, it is skipped without an error
