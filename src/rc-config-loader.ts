@@ -134,7 +134,8 @@ export function rcFile<R extends {}>(
     const parts = splitPath(cwd);
     // A file without extension: if only one format is allowed, its error is thrown.
     // If multiple formats are allowed, errors are suppressed and the file is skipped when all fail.
-    const noExtensionLoaders = selectLoadersForNoExtension(allowedExtensions);
+    // `extensionless: false` removes this candidate from the search.
+    const noExtensionLoaders = opts.extensionless === false ? [] : selectLoadersForNoExtension(allowedExtensions);
     const loadersByOrder: Loader | Loader[] =
         noExtensionLoaders.length === 1 ? noExtensionLoaders[0] : noExtensionLoaders;
 

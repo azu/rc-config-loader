@@ -14,6 +14,7 @@
 - 起点のディレクトリから親のディレクトリへの探索
 - `package.json`のフィールドからの読み込み
 - 探す拡張子を絞ること
+- 拡張子を付けない名前を探索から外すこと
 - 見つからなかったときと、読めなかったときの扱い
 
 ### スコープ外
@@ -150,6 +151,30 @@ Scenario: 削除した`defaultExtension`を指定した場合、エラーにな�
 - When: ツールが`rcFile("noext", { defaultExtension: [".js"] })`を呼ぶ。
 - Then: `defaultExtension option is removed. Use extensions option instead.`のエラーが投げられる。
 
+### 拡張子を付けない名前を探さない
+
+CLIツールの作者として、`.<名前>rc.json`などは探したまま、拡張子のない`.<名前>rc`を探索から外したい。それによって、設定ファイルの形式が常に名前から分かる。
+
+**受け入れ条件:**
+
+Scenario: `extensionless`が`false`の場合、拡張子のないファイルを飛ばす
+
+- Given: 起点に拡張子のない`.skiprc`があり、親に`.skiprc.json`がある。
+- When: ツールが`rcFile("skip", { cwd: 起点 })`を呼び、続けて`rcFile("skip", { cwd: 起点, extensionless: false })`を呼ぶ。
+- Then: 前者は`<起点>/.skiprc`の設定を返し、後者は親の`.skiprc.json`の設定を返す。
+
+Scenario: `extensionless`が`false`で、拡張子のないファイルしかない場合、見つからない
+
+- Given: 起点から親までで、`.noextrc`の候補は拡張子のない`.noextrc`だけである。
+- When: ツールが`rcFile("noext", { cwd: 起点, extensionless: false })`を呼ぶ。
+- Then: `.noextrc`は読まれず、`undefined`が返る。
+
+Scenario: `extensionless`が`true`の場合、省略したときと同じように探す
+
+- Given: 起点に拡張子のない`.skiprc`がある。
+- When: ツールが`rcFile("skip", { cwd: 起点, extensionless: true })`を呼ぶ。
+- Then: `<起点>/.skiprc`の設定が返る。
+
 ### 壊れた設定ファイルに気づく
 
 ツールの利用者として、拡張子の付いた設定ファイルが壊れているときに、ほかの設定へ切り替わらずにエラーで知りたい。それによって、意図しない設定でツールが動くことを防げる。
@@ -185,6 +210,7 @@ Scenario: 見つかったファイルの値が`null`や`false`の場合、エラ
 - `cwd`: 探索の起点。省略時は現在のディレクトリ
 - `packageJSON`: `package.json`を読むかどうかと、読むフィールドの名前
 - `extensions`: 探す拡張子と、その優先順。省略時は`[".json", ".yaml", ".yml", ".js", ".ts"]`。`.jsonc`、`.cjs`、`.mjs`、`.cts`、`.mts`は、指定したときだけ探す
+- `extensionless`: 拡張子を付けない候補を確かめるかどうか。省略時は`true`
 
 **出力:** `{ config, filePath }`。`filePath`は読んだファイルの絶対パスです。見つからなければ`undefined`です。
 
@@ -202,6 +228,7 @@ Scenario: 見つかったファイルの値が`null`や`false`の場合、エラ
 拡張子を付けない候補は、`extensions`に`.json`か`.jsonc`があればJSON、`.yaml`か`.yml`があればYAML、`.js`があればJavaScriptとして、`extensions`に現れた順に試します。
 `.cjs`、`.mjs`、`.ts`、`.cts`、`.mts`は、拡張子を付けない候補の形式を増やしません。
 試す形式が1つもなければ、拡張子を付けない候補は確かめません。
+`extensionless`が`false`のときも、`extensions`の内容に関係なく、拡張子を付けない候補は確かめません。
 既定値では、JSON、YAML、JavaScriptの順に試します。
 
 `extensions`にない形式で設定ファイルが読まれることはありません。
@@ -218,6 +245,7 @@ Scenario: 見つかったファイルの値が`null`や`false`の場合、エラ
 `configFileName`は各ディレクトリからの相対パスとして解決します。
 絶対パスを渡すと、どのディレクトリから解決しても同じファイルを指すため、そのファイルの候補だけを確かめることになります。
 相対パスを渡すと、親のディレクトリからも同じ相対パスで探します。
+`extensionless`が`false`なら、`configFileName`そのものは確かめません。`config.json`のようにすでに拡張子で終わる名前でも同じです。拡張子を付け足した名前だけを確かめます。
 
 ##### package.json
 

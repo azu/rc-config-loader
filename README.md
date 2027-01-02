@@ -68,6 +68,9 @@ export interface rcConfigLoaderOption {
     // Default: [".json", ".yaml", ".yml", ".js", ".ts"]
     // `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given
     extensions?: string[];
+    // if it is `false`, does not look for a file without extension like `.<product>rc`
+    // Default: true
+    extensionless?: boolean;
 }
 /**
  * Find and load rcfile, return { config, filePath }
@@ -252,6 +255,26 @@ loadConfigFile("config.js", {
 - `loadConfigFile` handles a `.jsonc` file like a file without extension if `.jsonc` is not in `extensions`. For example, `extensions: [".json"]` loads it as JSON
 - An empty array or an unsupported extension throws an Error
 - `defaultExtension` option was removed. Use `extensions` instead. Passing `defaultExtension` throws an Error
+
+### Skip a file without extension
+
+`rcFile` also looks for a file without extension like `.your-applicationrc` by default.
+Set `extensionless: false` if your tool accepts only config files with an extension.
+
+```js
+import { rcFile } from "rc-config-loader"
+
+// search .your-applicationrc.json, .your-applicationrc.yaml, and .your-applicationrc.yml
+// .your-applicationrc is not searched
+rcFile("your-application", {
+    extensions: [".json", ".yaml", ".yml"],
+    extensionless: false
+});
+```
+
+- A skipped file is not read, and the search continues to parent directories
+- `configFileName` is searched only with the extensions in `extensions`. A complete file name like `configFileName: ".eslintrc"` or `configFileName: "config.json"` is not found. Use `loadConfigFile` to load a specific file
+- `loadConfigFile` does not have this option, because it does not search files
 
 ### Example
 
