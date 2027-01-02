@@ -109,7 +109,7 @@ export function rcFile<R extends {}>(
 ): rcConfigResult<R> | undefined;
 ```
 
-The API section of the README is the explanation for users.
+The README explains the search to users, from "Basic usage" to "Files without an extension", and lists the options in the API section.
 
 ## External service integration
 
@@ -164,6 +164,7 @@ When a directory has both `.foorc.cjs` and `.foorc.json`, `.cjs` was chosen befo
 Skipping the name without an extension could be expressed in `extensions`, for example by searching it only when `extensions` has an empty string.
 Existing tools that pass `extensions` without an empty string would then stop finding `.<name>rc`, which is a breaking change.
 Therefore it is a separate option, `extensionless`. Its default is `true`, so the search does not change when it is omitted.
+Its main use is a new tool that accepts only files with an extension from the start. When an existing tool sets it to `false`, its users' `.<name>rc` is ignored without an error, so such a tool can keep the default and check the returned `filePath` to ask users to rename the file.
 Configuration files without an extension are used less today, so the plan is to let tools opt out first and change the default to `false` later. When to change it is not decided.
 It is a boolean like `packageJSON`, and the formats to try still follow `extensions`.
 
