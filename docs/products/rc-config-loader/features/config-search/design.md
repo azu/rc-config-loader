@@ -45,6 +45,7 @@ When one loader is collected, `loadersByOrder` is that loader. Otherwise, it is 
 
 The search table `loaderByExt` has the loader of each extension in the order of `allowedExtensions`, and `loadersByOrder` added last as the empty-string extension.
 When no loader is collected, the empty-string extension is not added.
+When `extensionless` is `false`, no loader is collected, so the empty-string extension is not added in the same way.
 
 ### 4. Check the candidates in each directory
 
@@ -95,7 +96,7 @@ sequenceDiagram
 
 ## Data model and ER diagram
 
-`rcConfigLoaderOption` (`packageJSON`, `configFileName`, `cwd`, `extensions`) and the return type `rcConfigResult` (`config`, `filePath`) are defined in `src/types.ts`.
+`rcConfigLoaderOption` (`packageJSON`, `configFileName`, `cwd`, `extensions`, `extensionless`) and the return type `rcConfigResult` (`config`, `filePath`) are defined in `src/types.ts`.
 
 ## API and interfaces
 
@@ -155,6 +156,16 @@ Before the consolidation, the candidates with an extension were checked in the o
 With that order as the default, the candidate without an extension would also be tried as JavaScript first.
 So the default starts with `.json`, matching the default order for the candidate without an extension (JSON, YAML, JavaScript).
 When a directory has both `.foorc.cjs` and `.foorc.json`, `.cjs` was chosen before, and `.json` is chosen now. `.cjs` is not searched by default now.
+
+### Put the name without an extension in `extensions`
+
+Skipping the name without an extension could be expressed in `extensions`, for example by searching it only when `extensions` has an empty string.
+Existing tools that pass `extensions` without an empty string would then stop finding `.<name>rc`, which is a breaking change.
+Therefore it is a separate option, `extensionless`. Its default is `true`, so the search does not change when it is omitted.
+Configuration files without an extension are used less today, so the plan is to let tools opt out first and change the default to `false` later. When to change it is not decided.
+It is a boolean like `packageJSON`, and the formats to try still follow `extensions`.
+
+`loadConfigFile` does not have this option, because it reads one file given by the caller and does not search.
 
 ## Open questions
 

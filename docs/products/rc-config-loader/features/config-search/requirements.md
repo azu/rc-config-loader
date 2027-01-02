@@ -14,6 +14,7 @@ The parent Product is [rc-config-loader](../../product.md).
 - The search from the starting directory up through the parent directories
 - Loading from a field of `package.json`
 - Limiting the extensions to search
+- Leaving the name without an extension out of the search
 - What happens when nothing is found, and when a file cannot be read
 
 ### Out of scope
@@ -150,6 +151,30 @@ Scenario: When the removed `defaultExtension` is given, an error is thrown
 - When: The tool calls `rcFile("noext", { defaultExtension: [".js"] })`.
 - Then: The error `defaultExtension option is removed. Use extensions option instead.` is thrown.
 
+### Skip the name without an extension
+
+As a CLI tool author, I want to leave `.<name>rc` without an extension out of the search while I keep searching `.<name>rc.json` and others, so that the format of the configuration file is always clear from its name.
+
+**Acceptance criteria:**
+
+Scenario: When `extensionless` is `false`, a file without an extension is skipped
+
+- Given: The starting directory has `.skiprc` without an extension, and its parent has `.skiprc.json`.
+- When: The tool calls `rcFile("skip", { cwd: start })`, and then `rcFile("skip", { cwd: start, extensionless: false })`.
+- Then: The former returns the configuration of `<start>/.skiprc`, and the latter returns that of `.skiprc.json` in the parent.
+
+Scenario: When `extensionless` is `false` and only a file without an extension exists, nothing is found
+
+- Given: From the starting directory up through the parents, the only candidate of `.noextrc` is `.noextrc` without an extension.
+- When: The tool calls `rcFile("noext", { cwd: start, extensionless: false })`.
+- Then: `.noextrc` is not read, and `undefined` is returned.
+
+Scenario: When `extensionless` is `true`, the search is the same as when it is omitted
+
+- Given: The starting directory has `.skiprc` without an extension.
+- When: The tool calls `rcFile("skip", { cwd: start, extensionless: true })`.
+- Then: The configuration of `<start>/.skiprc` is returned.
+
 ### Notice a broken configuration file
 
 As a user of a tool, I want an error when a configuration file with an extension is broken, instead of falling back to another configuration, so that the tool does not run with an unintended configuration.
@@ -179,6 +204,7 @@ None. No metric has been defined.
 - `cwd`: the starting directory of the search. The current directory by default
 - `packageJSON`: whether to read `package.json`, and the name of the field to read
 - `extensions`: the extensions to search, and their priority. `[".json", ".yaml", ".yml", ".js", ".ts"]` by default. `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given
+- `extensionless`: whether to check the candidate without an extension. `true` by default
 
 **Output:** `{ config, filePath }`. `filePath` is the absolute path of the file that was read. `undefined` when nothing is found.
 
@@ -196,6 +222,7 @@ A candidate with an extension is read as the format of that extension.
 The candidate without an extension is tried as JSON when `extensions` has `.json` or `.jsonc`, as YAML when it has `.yaml` or `.yml`, and as JavaScript when it has `.js`, in the order these appear in `extensions`.
 `.cjs`, `.mjs`, `.ts`, `.cts`, and `.mts` do not add a format for the candidate without an extension.
 When there is no format to try, the candidate without an extension is not checked.
+When `extensionless` is `false`, the candidate without an extension is not checked either, whatever `extensions` has.
 By default, it is tried as JSON, YAML, and then JavaScript.
 
 No configuration file is read as a format that is not in `extensions`.
@@ -212,6 +239,7 @@ The first one found is returned, and the rest are not checked.
 `configFileName` is resolved as a path relative to each directory.
 An absolute path points to the same file from every directory, so only the candidates of that file are checked.
 A relative path is also looked for with the same relative path from the parent directories.
+When `extensionless` is `false`, `configFileName` itself is not checked, even if it already ends with an extension like `config.json`. Only the names with an extension added to it are checked.
 
 ##### package.json
 

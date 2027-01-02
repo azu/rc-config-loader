@@ -34,6 +34,13 @@ export interface rcConfigLoaderOption {
      * `.jsonc`, `.cjs`, `.mjs`, `.cts`, and `.mts` are searched only when they are given.
      */
     extensions?: ExtensionName[];
+
+    /**
+     * If `false`, does not look for the config file name as it is, like `.<product>rc`.
+     * Only the names with the extensions in `extensions`, like `.<product>rc.json`, are searched.
+     * Default: true
+     */
+    extensionless?: boolean;
 }
 
 export interface loadConfigFileOption {

@@ -45,6 +45,7 @@
 
 探索の表`loaderByExt`は、`allowedExtensions`の順に各拡張子のローダーを入れ、最後に空文字列の拡張子として`loadersByOrder`を加えたものです。
 集めたローダーが0個なら、空文字列の拡張子は加えません。
+`extensionless`が`false`ならローダーを集めないので、同じように空文字列の拡張子は加えません。
 
 ### 4. ディレクトリごとに候補を確かめる
 
@@ -95,7 +96,7 @@ sequenceDiagram
 
 ## データモデル・ER 図
 
-`rcConfigLoaderOption`（`packageJSON`、`configFileName`、`cwd`、`extensions`）と、戻り値の`rcConfigResult`（`config`、`filePath`）を`src/types.ts`で定義しています。
+`rcConfigLoaderOption`（`packageJSON`、`configFileName`、`cwd`、`extensions`、`extensionless`）と、戻り値の`rcConfigResult`（`config`、`filePath`）を`src/types.ts`で定義しています。
 
 ## API・インターフェース
 
@@ -155,6 +156,16 @@ textlintとsecretlintは`defaultExtension`を指定していません。
 この順を既定値にすると、拡張子のない候補もJavaScriptから試すことになります。
 そのため、拡張子のない候補の既定の順（JSON、YAML、JavaScript）に合わせ、`.json`から始まる順を既定値にしました。
 同じディレクトリに`.foorc.cjs`と`.foorc.json`があると、以前は`.cjs`、今は`.json`が選ばれます。今は`.cjs`を既定では探しません。
+
+### 拡張子を付けない名前を`extensions`で表す
+
+`extensions`に空文字列があるときだけ拡張子を付けない名前を探す、というように、`extensions`で表す案もありました。
+この案では、空文字列なしで`extensions`を渡している既存のツールが`.<name>rc`を見つけられなくなり、破壊的変更になります。
+そのため、別のオプション`extensionless`にしました。既定値は`true`なので、省略したときの探索は変わりません。
+拡張子のない設定ファイルは使われなくなってきているため、まずツールごとに外せるようにし、将来は既定値を`false`に変える想定です。変える時期は決めていません。
+`packageJSON`と同じ真偽値で、試す形式はこれまでどおり`extensions`に従います。
+
+`loadConfigFile`にはこのオプションを足しません。呼び出し元が指定した1つのファイルを読み、探索をしないためです。
 
 ## 未決事項
 
