@@ -224,6 +224,18 @@ function createNotAllowedError(configLocation: string): Error {
 }
 
 /**
+ * The config file exists, but its value is not a config, like `null` or `false`.
+ * Do not skip the file silently, because another config would be used without notice.
+ */
+function createEmptyValueError(configLocation: string, value: unknown): Error {
+    const error: NodeJS.ErrnoException = new Error(
+        `Cannot read config file: ${configLocation}\nError: Config should not be ${value === "" ? "an empty string" : value}.`
+    );
+    error.path = configLocation;
+    return error;
+}
+
+/**
  *
  * @returns {{
  *  config: string,
@@ -266,7 +278,7 @@ function findConfig<R extends {}>({
             const loader = loaders;
             const result = loader<R>(configLocation, false);
             if (!result) {
-                continue;
+                throw createEmptyValueError(configLocation, result);
             }
             return {
                 config: result,
@@ -276,8 +288,12 @@ function findConfig<R extends {}>({
         for (let i = 0; i < loaders.length; i++) {
             const loader = loaders[i];
             const result = loader<R>(configLocation, true);
-            if (!result) {
+            // `undefined` means that the file can not be read as this format
+            if (result === undefined) {
                 continue;
+            }
+            if (!result) {
+                throw createEmptyValueError(configLocation, result);
             }
             return {
                 config: result,

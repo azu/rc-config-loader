@@ -92,6 +92,7 @@ export declare function rcFile<R extends {}>(pkgName: string, opts?: rcConfigLoa
  
 - `rcFile` function return `undefined` if the config file is not found
 - `rcFile` throw an Error if the config file content is malformed (causing a parsing error)
+- `rcFile` throw an Error if the value of the config file is falsy like `null` or `false`. It does not fall back to another config file
 
 Recommenced usage:
 

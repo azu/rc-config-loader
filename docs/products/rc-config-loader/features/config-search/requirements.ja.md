@@ -162,6 +162,12 @@ Scenario: 見つかった拡張子付きのファイルが読めない場合、�
 - When: ツールが`rcFile("invalidjson", { cwd: 起点 })`を呼ぶ。
 - Then: `Cannot read config file: <起点>/.invalidjsonrc.json`で始まるエラーが投げられ、親の設定は返らない。
 
+Scenario: 見つかったファイルの値が`null`や`false`の場合、エラーになる
+
+- Given: 起点に、中身が`null`の`.nullrc.json`と、正しい`.nullrc.yaml`がある。
+- When: ツールが`rcFile("null", { cwd: 起点 })`を呼ぶ。
+- Then: `Cannot read config file: <起点>/.nullrc.json`で始まるエラーが投げられ、`.nullrc.yaml`の設定は返らない。中身が`false`のときも同じ。
+
 ## KPI
 
 なし。成功指標を定めていません。
@@ -218,15 +224,17 @@ Scenario: 見つかった拡張子付きのファイルが読めない場合、�
 `packageJSON`が`true`なら`pkgName`、`{ fieldName }`なら`fieldName`のフィールドを読みます。
 フィールドの値が空（`undefined`など）なら、見つからなかったものとして親のディレクトリへ進みます。
 
-##### 読んだ値が空のとき
-
-候補のファイルを読んだ値が空（`undefined`、`null`など）のときは、そのファイルを見つからなかったものとして次の候補へ進みます。
-
 #### 例外ケースでの振る舞い
 
 ##### 拡張子の付いた候補が読めない
 
 [設定ファイルの形式](../config-formats/requirements.ja.md#形式として読めない)のエラーを投げ、探索を止めます。
+
+##### 候補を読んだ値が偽（falsy）
+
+候補のファイルがあり、読んだ値が偽（`null`、`false`など）のときは、`Cannot read config file: <パス>`で始まるエラーを投げ、探索を止めます。
+拡張子のない候補でも同じです。値が偽かどうかは、そのファイルを最初に読めた形式の値で決めます。
+空のYAMLは[設定ファイルの形式](../config-formats/requirements.ja.md)のとおり`{}`になるため、エラーになりません。
 
 ##### 拡張子のない候補が読めない
 
