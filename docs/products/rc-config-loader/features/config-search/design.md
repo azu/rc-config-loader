@@ -109,7 +109,7 @@ export function rcFile<R extends {}>(
 ): rcConfigResult<R> | undefined;
 ```
 
-The API section of the README is the explanation for users.
+The README explains the search to users, from "Basic usage" to "Files without an extension", and lists the options in the API section.
 
 ## External service integration
 

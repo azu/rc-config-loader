@@ -312,6 +312,6 @@ When the JavaScript and TypeScript extensions are left out of `extensions`, such
 ### When the candidate without an extension cannot be read as any format (unconfirmed)
 
 - **To confirm:** When two or more formats are tried for the candidate without an extension (including the default), and it cannot be read as any of them, whether to throw an error or to treat it as not found and continue the search.
-- **Candidates and sources:** The README says that `rcFile` throws an error if the content of the configuration file is malformed. `src/rc-config-loader.ts` does not throw in this case, and moves on to the next candidate and the parent directories. No test covers this case.
+- **Candidates and sources:** `src/rc-config-loader.ts` does not throw in this case, and moves on to the next candidate and the parent directories. The README describes this current behavior. No test covers this case.
 - **Until decided:** The body does not state either behavior.
 - **Decided by:** azu

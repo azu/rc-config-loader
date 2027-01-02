@@ -109,7 +109,7 @@ export function rcFile<R extends {}>(
 ): rcConfigResult<R> | undefined;
 ```
 
-READMEのAPIの節が利用者向けの説明です。
+READMEでは「Basic usage」から「Files without an extension」までの節で利用者に探索を説明し、APIの節にオプションを並べています。
 
 ## 外部サービスとの連携方式
 

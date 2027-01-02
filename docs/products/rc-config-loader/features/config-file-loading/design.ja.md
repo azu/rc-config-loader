@@ -71,7 +71,7 @@ export function loadConfigFile<R extends {}>(
 ): rcConfigResult<R>;
 ```
 
-READMEの「Load exactly one config file」の節が利用者向けの説明です。
+READMEの「Load a specified file」の節が利用者向けの説明です。
 
 ## 外部サービスとの連携方式
 
