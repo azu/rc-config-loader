@@ -1,6 +1,9 @@
 import assert from "assert";
+import fs from "fs";
+import os from "os";
 import path from "path";
 import { rcFile } from "../lib/rc-config-loader.js";
+import type { ExtensionName } from "../lib/types.js";
 
 describe("rc-config-loader", () => {
     it("should read json config in current directory", () => {
@@ -208,6 +211,57 @@ describe("rc-config-loader", () => {
         assert.throws(() => {
             rcFile("invalidjson", { cwd: path.join(import.meta.dirname, "fixtures") });
         }, Error);
+    });
+
+    describe("when the value of the found config file is falsy", () => {
+        let cwd: string;
+        beforeEach(() => {
+            cwd = fs.mkdtempSync(path.join(os.tmpdir(), "rc-config-loader-"));
+        });
+        afterEach(() => {
+            fs.rmSync(cwd, { recursive: true, force: true });
+        });
+        const extensions: ExtensionName[] = [".json", ".jsonc", ".js", ".yaml"];
+        const assertThrowsFor = (fileName: string, value: string) => {
+            const filePath = path.join(cwd, fileName);
+            assert.throws(() => rcFile("falsy", { cwd, extensions }), {
+                message: `Cannot read config file: ${filePath}\nError: Config should not be ${value}.`,
+                path: filePath
+            });
+        };
+        for (const [fileName, content, value] of [
+            [".falsyrc.json", "null", "null"],
+            [".falsyrc.json", "false", "false"],
+            [".falsyrc.json", "0", "0"],
+            [".falsyrc.json", '""', "an empty string"],
+            [".falsyrc.jsonc", "// comment\nnull", "null"],
+            [".falsyrc.jsonc", "false", "false"],
+            [".falsyrc.js", "module.exports = null;", "null"],
+            [".falsyrc.js", "module.exports = undefined;", "undefined"]
+        ]) {
+            it(`should throw an error instead of using a lower priority config: ${fileName} is ${content}`, () => {
+                fs.writeFileSync(path.join(cwd, fileName), content);
+                fs.writeFileSync(path.join(cwd, ".falsyrc.yaml"), "type: yaml");
+                assertThrowsFor(fileName, value);
+            });
+        }
+        it("should throw an error instead of using the config of the parent directory", () => {
+            const child = path.join(cwd, "child");
+            fs.mkdirSync(child);
+            fs.writeFileSync(path.join(child, ".falsyrc.json"), "null");
+            fs.writeFileSync(path.join(cwd, ".falsyrc.json"), `{ "type": "parent" }`);
+            assert.throws(() => rcFile("falsy", { cwd: child }), { path: path.join(child, ".falsyrc.json") });
+        });
+        it("should throw an error for a file without extension", () => {
+            for (const value of ["null", "false"]) {
+                fs.writeFileSync(path.join(cwd, ".falsyrc"), value);
+                assertThrowsFor(".falsyrc", value);
+            }
+        });
+        it("should read an empty file without extension as empty object", () => {
+            fs.writeFileSync(path.join(cwd, ".falsyrc"), "");
+            assert.deepStrictEqual(rcFile("falsy", { cwd })?.config, {});
+        });
     });
 
     describe("extensions", () => {

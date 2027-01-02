@@ -56,9 +56,11 @@ Because the join uses `path.resolve`, the directory is ignored when `configFileN
 When a file is found with `fs.existsSync`, it is read as follows.
 
 - When there is one loader (a candidate with an extension, or one format to try for the candidate without an extension), it is read with `suppress = false`. An error is thrown if it cannot be read.
-- When there is an array of loaders, they are tried in order with `suppress = true`, and the result of the first loader that returns a value is used. If all return `undefined`, the candidate is skipped.
+- When there is an array of loaders, they are tried in order with `suppress = true`, and the result of the first loader that returns a value other than `undefined` is used. If all return `undefined`, the candidate is skipped.
 
-In both cases, when the value read is falsy, the next candidate is checked.
+In both cases, when the value read is falsy, `createEmptyValueError` makes an error with `path`, and it is thrown.
+Only with an array of loaders, `undefined` means "cannot be read as this format" and is not an error. So a JavaScript file without an extension that exports `undefined` cannot be told from a file that cannot be read, and is skipped.
+Earlier, a falsy value was skipped like a missing file, so another configuration was used without notice.
 
 A candidate with one loader is not read twice. Earlier, one loader was treated as an array, and the same file was run twice. This was fixed because it is a problem when a configuration file has side effects ([#4](https://github.com/azu/rc-config-loader/pull/4)).
 

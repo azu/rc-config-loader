@@ -162,6 +162,12 @@ Scenario: When a found file with an extension cannot be read, an error is thrown
 - When: The tool calls `rcFile("invalidjson", { cwd: start })`.
 - Then: An error is thrown whose message starts with `Cannot read config file: <start>/.invalidjsonrc.json`, and the parent's configuration is not returned.
 
+Scenario: When the value of a found file is `null` or `false`, an error is thrown
+
+- Given: The starting directory has `.nullrc.json` whose content is `null`, and a valid `.nullrc.yaml`.
+- When: The tool calls `rcFile("null", { cwd: start })`.
+- Then: An error is thrown whose message starts with `Cannot read config file: <start>/.nullrc.json`, and the configuration of `.nullrc.yaml` is not returned. The same applies when the content is `false`.
+
 ## KPIs
 
 None. No metric has been defined.
@@ -218,15 +224,17 @@ A relative path is also looked for with the same relative path from the parent d
 When `packageJSON` is `true`, the `pkgName` field is read. When it is `{ fieldName }`, the `fieldName` field is read.
 When the value of the field is empty (such as `undefined`), it is treated as not found, and the search moves to the parent directory.
 
-##### When the value read is empty
-
-When the value read from a candidate file is empty (such as `undefined` or `null`), the file is treated as not found, and the next candidate is checked.
-
 #### Exceptional behavior
 
 ##### A candidate with an extension cannot be read
 
 The error of [Configuration file formats](../config-formats/requirements.md#the-file-cannot-be-read-as-the-format) is thrown, and the search stops.
+
+##### The value read from a candidate is falsy
+
+When a candidate file exists and the value read from it is falsy (such as `null` or `false`), an error whose message starts with `Cannot read config file: <path>` is thrown, and the search stops.
+This also applies to the candidate without an extension. Whether the value is falsy is decided by the first format that can read the file.
+An empty YAML document is `{}` as described in [Configuration file formats](../config-formats/requirements.md), so it is not an error.
 
 ##### The candidate without an extension cannot be read
 
