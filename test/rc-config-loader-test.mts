@@ -210,39 +210,6 @@ describe("rc-config-loader", () => {
         }, Error);
     });
 
-    describe("extensionless", () => {
-        const fixtures = path.join(import.meta.dirname, "fixtures/extensionless");
-        const cwd = path.join(fixtures, "sub");
-        const extensionlessResult = { config: { type: "extensionless" }, filePath: path.join(cwd, ".skiprc") };
-        it("should search a file without extension by default", () => {
-            assert.deepStrictEqual(rcFile("skip", { cwd }), extensionlessResult);
-            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: true }), extensionlessResult);
-            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: undefined }), extensionlessResult);
-        });
-        it("should skip a file without extension and search parent directories when it is false", () => {
-            const expected = { config: { type: "json" }, filePath: path.join(fixtures, ".skiprc.json") };
-            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: false }), expected);
-            assert.deepStrictEqual(rcFile("skip", { cwd, extensions: [".json"], extensionless: false }), expected);
-        });
-        it("should return undefined when only a file without extension exists", () => {
-            const noextCwd = path.join(import.meta.dirname, "fixtures/extensions");
-            // With `extensions: [".json"]`, `.noextrc` throws an error if it is read
-            assert.strictEqual(
-                rcFile("noext", { cwd: noextCwd, extensions: [".json"], extensionless: false }),
-                undefined
-            );
-        });
-        it("should not search configFileName as it is when it is false", () => {
-            const configFileName = path.join(fixtures, ".skiprc.json");
-            assert.strictEqual(rcFile("skip", { configFileName })?.filePath, configFileName);
-            assert.strictEqual(rcFile("skip", { configFileName, extensionless: false }), undefined);
-        });
-        it("should search package.json when it is false", () => {
-            const results = rcFile("only-package", { cwd, packageJSON: true, extensionless: false });
-            assert.deepStrictEqual(results, { config: { type: "package" }, filePath: path.join(cwd, "package.json") });
-        });
-    });
-
     describe("extensions", () => {
         const cwd = path.join(import.meta.dirname, "fixtures/extensions");
         it("should search only the specified extensions", () => {
@@ -312,6 +279,39 @@ describe("rc-config-loader", () => {
             assert.throws(() => rcFile("limit", { cwd, extensions: [".toml" as any] }), {
                 message: ".toml is not supported."
             });
+        });
+    });
+
+    describe("extensionless", () => {
+        const fixtures = path.join(import.meta.dirname, "fixtures/extensionless");
+        const cwd = path.join(fixtures, "sub");
+        const extensionlessResult = { config: { type: "extensionless" }, filePath: path.join(cwd, ".skiprc") };
+        it("should search a file without extension by default", () => {
+            assert.deepStrictEqual(rcFile("skip", { cwd }), extensionlessResult);
+            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: true }), extensionlessResult);
+            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: undefined }), extensionlessResult);
+        });
+        it("should skip a file without extension and search parent directories when it is false", () => {
+            const expected = { config: { type: "json" }, filePath: path.join(fixtures, ".skiprc.json") };
+            assert.deepStrictEqual(rcFile("skip", { cwd, extensionless: false }), expected);
+            assert.deepStrictEqual(rcFile("skip", { cwd, extensions: [".json"], extensionless: false }), expected);
+        });
+        it("should return undefined when only a file without extension exists", () => {
+            const noextCwd = path.join(import.meta.dirname, "fixtures/extensions");
+            // With `extensions: [".json"]`, `.noextrc` throws an error if it is read
+            assert.strictEqual(
+                rcFile("noext", { cwd: noextCwd, extensions: [".json"], extensionless: false }),
+                undefined
+            );
+        });
+        it("should not search configFileName as it is when it is false", () => {
+            const configFileName = path.join(fixtures, ".skiprc.json");
+            assert.strictEqual(rcFile("skip", { configFileName })?.filePath, configFileName);
+            assert.strictEqual(rcFile("skip", { configFileName, extensionless: false }), undefined);
+        });
+        it("should search package.json when it is false", () => {
+            const results = rcFile("only-package", { cwd, packageJSON: true, extensionless: false });
+            assert.deepStrictEqual(results, { config: { type: "package" }, filePath: path.join(cwd, "package.json") });
         });
     });
 });
